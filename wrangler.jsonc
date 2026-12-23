@@ -1,0 +1,6 @@
+{
+  // Réglages Cloudflare : un Worker qui sert simplement le dossier "public".
+  "name": "undercover",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./public" }
+}
