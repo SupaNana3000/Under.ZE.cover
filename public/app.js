@@ -5,7 +5,7 @@ const app = document.getElementById('app'), dlg = document.getElementById('dialo
 const CLE = 'undercover-partie', CLE_VUS = 'undercover-vus', CLE_NOMS = 'undercover-prenoms';
 const MAX = 12, MIN = 3;
 const POINTS = { civil: 2, undercover: 10, white: 6 };
-const THEME_ICONE = { animaux: 'paw', nourriture: 'utensils', maison: 'house', metiers: 'job', sports: 'trophy', 'jeux-video': 'game', films: 'film', lieux: 'pin', musique: 'music', anneaux: 'mount', pokemon: 'zap', zelda: 'shield', minecraft: 'box', hunter: 'target', sheldon: 'bulb', 'modern-family': 'tv' };
+const THEME_ICONE = { animaux: 'paw', nourriture: 'utensils', maison: 'house', metiers: 'job', sports: 'trophy', 'jeux-video': 'game', films: 'film', lieux: 'pin', musique: 'music', anneaux: 'mount', pokemon: 'zap', zelda: 'shield', minecraft: 'box', hunter: 'target', sheldon: 'bulb', 'modern-family': 'tv', noel: 'sapin' };
 const BONUS = {
   inseparables: { nom: 'Les inséparables', desc: 'Deux joueurs liés : si l’un sort, l’autre aussi.', min: 5 },
   vengeur: { nom: 'Le vengeur', desc: 'S’il est éliminé, il emporte quelqu’un.', carte: 'Tu es le vengeur. Si tu es éliminé, tu choisis quelqu’un qui sort avec toi.', min: 5 },
@@ -37,6 +37,8 @@ const nom = i => S.noms[i] || 'Joueur ' + (i + 1);
 const cta = (a, txt, icone, plus = '') => `<button class="cta" data-a="${a}" ${plus}>${txt}${icone ? ic(icone, 24) : ''}</button>`;
 const croix = () => `<button class="rond" data-a="quitter" aria-label="Quitter la manche">${ic('x', 24)}</button>`;
 
+const aide = () => `<button class="rond" data-a="regles" aria-label="Règles du jeu">${ic('aide', 26, 2.2)}</button>`;
+
 /* ---------- règles ---------- */
 const conseil = n => ({ u: n < 8 ? 1 : n < 11 ? 2 : 3, w: n < 4 ? 0 : n < 11 ? 1 : 2 });
 const vivants = () => S.g.j.map((p, i) => i).filter(i => S.g.j[i].vivant);
@@ -45,9 +47,11 @@ function tirerPaire() {
   const permis = p => S.mode === 'adulte' || p.public === 'tous';
   const parTheme = {};
   for (const p of MOTS.paires) if (permis(p)) (parTheme[p.theme] ||= []).push(p);
-  // « Coquin » est une section à part : choisie, elle fournit tous les mots ; sinon aucun.
+  // « Tout mélangé » ne prend que les catégories classiques. Les sections de fans se choisissent
+  // une par une, et « Coquin », une fois choisie, fournit tous les mots.
+  const classiques = MOTS.themes.filter(t => t.groupe === 'general').map(t => t.id);
   const themes = S.mode === 'adulte' && S.coquin ? ['coquin']
-    : S.tout ? Object.keys(parTheme).filter(t => t !== 'coquin') : S.choix.filter(t => parTheme[t]);
+    : S.tout ? classiques.filter(t => parTheme[t]) : S.choix.filter(t => parTheme[t]);
   const theme = themes[hasard(themes.length)];
   const cle = p => p.theme + '|' + p.mots.join('|');
   let vus = new Set(lire(CLE_VUS, []));
@@ -82,8 +86,9 @@ function nouvelleManche() {
 
 function ouvrirDebat() {
   const v = vivants();
-  // Mister White ne commence jamais.
-  const possibles = v.filter(i => S.g.j[i].role !== 'white');
+  // L'appli tire le premier joueur à chaque tour. Mister White ne peut pas ouvrir le premier tour :
+  // il n'a encore entendu aucun indice. Ensuite, tout le monde peut commencer.
+  const possibles = S.g.tour === 1 ? v.filter(i => S.g.j[i].role !== 'white') : v;
   const k = v.indexOf(possibles[hasard(possibles.length)]);
   S.g.ordre = [...v.slice(k), ...v.slice(0, k)];
   S.g.sel = null;
@@ -121,7 +126,7 @@ const simple = s => s.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').no
 const ECRANS = {
   accueil() {
     const f = S.mode === 'famille';
-    return `<div class="pousse"><h1 class="logo">Undercover</h1><div class="art">${f ? figurine(1, 96) + figurine(2, 132) + figurine(3, 96) : neon('music', 54, '#C79BFF', 1.4, 'transform:rotate(-12deg)') + neon('mask', 134, '#4BE3F5', 1.1) + neon('zap', 56, '#FFC65C', 1.4, 'transform:rotate(10deg)')}</div></div>
+    return `<div class="haut" style="justify-content:flex-end;margin:0">${invite ? `<button class="puce installer" data-a="installer">${ic('telecharger', 20)}Installer l’appli</button>` : ''}${aide()}</div><div class="pousse"><h1 class="logo">Undercover</h1><div class="art">${f ? figurine(1, 96) + figurine(2, 132) + figurine(3, 96) : neon('music', 54, '#C79BFF', 1.4, 'transform:rotate(-12deg)') + neon('mask', 134, '#4BE3F5', 1.1) + neon('zap', 56, '#FFC65C', 1.4, 'transform:rotate(10deg)')}</div></div>
 <h2 class="c" style="font-size:20px">Qui joue ?</h2>
 <div class="modes">
 <button class="mode" data-a="mode" data-v="famille" aria-pressed="${f}">${ic('house', 40, 2)}<b>Famille</b>Petits et grands</button>
@@ -132,8 +137,8 @@ const ECRANS = {
     const puces = g => `<div class="puces">${MOTS.themes.filter(t => t.groupe === g).map(t => `<button class="puce" data-a="theme" data-v="${t.id}" aria-pressed="${!S.tout && S.choix.includes(t.id)}">${ic(THEME_ICONE[t.id] || 'star', 18)}${esc(t.nom)}</button>`).join('')}</div>`;
     const ad = S.mode === 'adulte';
     return `<div class="haut"><button class="rond" data-a="retour" aria-label="Retour">${ic('back', 24)}</button><h1>Quels mots ?</h1></div>
-<button class="tout" data-a="tout" aria-pressed="${S.tout}" style="margin-bottom:18px">${ic('shuffle', 28)}<span><b>Tout mélangé</b>${ad ? 'Toutes les catégories, sauf Coquin' : 'Toutes les catégories d’un coup'}</span></button>
-<h2>Ou choisis tes catégories</h2>${puces('general')}
+<button class="tout" data-a="tout" aria-pressed="${S.tout}" style="margin-bottom:18px">${ic('shuffle', 28)}<span><b>Tout mélangé</b>Toutes les catégories classiques</span></button>
+<h2>Les catégories classiques</h2>${puces('general')}
 <h2>Pour les fans</h2>${puces('fans')}
 ${ad ? `<h2>Entre adultes</h2><button class="tout coquin" data-a="coquin" aria-pressed="${S.coquin}">${ic('flame', 28)}<span><b>Coquin</b>Seulement des mots coquins</span></button>` : ''}
 <div class="bas">${cta('versJoueurs', 'Continuer', 'arrow')}</div>`;
@@ -153,7 +158,7 @@ ${S.bonus ? Object.entries(BONUS).map(([k, b]) => `<button class="bonus" data-a=
   },
   carte() {
     const g = S.g, i = g.revoir ?? g.i, p = g.j[i], fam = S.mode === 'famille';
-    const haut = `<div class="haut">${croix()}${g.revoir === null ? `<div class="points" aria-hidden="true">${g.j.map((_, k) => `<i class="${k <= g.i ? 'ok' : ''}"></i>`).join('')}</div><span>${i + 1} sur ${S.n}</span>` : ''}</div>`;
+    const haut = `<div class="haut">${croix()}${g.revoir === null ? `<div class="points" aria-hidden="true">${g.j.map((_, k) => `<i class="${k <= g.i ? 'ok' : ''}"></i>`).join('')}</div><span>${i + 1} sur ${S.n}</span>` : '<span style="flex:1"></span>'}${aide()}</div>`;
     if (g.etape === 'nom') {
       const connus = lire(CLE_NOMS, []).filter(x => !S.noms.some(y => simple(y) === simple(x))).slice(0, 8);
       return `${haut}<div class="pousse">${perso(i, 130)}<h1 style="font-size:38px">Qui es-tu ?</h1>
@@ -173,14 +178,14 @@ ${cta('suivant', g.revoir !== null ? 'Retour au débat' : g.i < S.n - 1 ? 'Au su
   },
   debat() {
     const g = S.g;
-    return `<div class="haut">${croix()}<h1>Chacun son indice</h1></div>
+    return `<div class="haut">${croix()}<h1>Chacun son indice</h1>${aide()}</div>
 <p style="margin-bottom:14px"><b>${esc(nom(g.ordre[0]))}</b> commence. Dites chacun un mot qui évoque le vôtre, puis débattez.</p>
 <div class="ordre ${g.ordre.length > 7 ? 'deux' : ''}">${g.ordre.map((i, k) => `<button class="pers" data-a="revoir" data-v="${i}" aria-label="${esc(nom(i))}, revoir son mot"><span class="rg">${k + 1}</span>${perso(i, 38)}<span class="nom">${esc(nom(i))}</span>${g.ordre.length > 7 ? '' : ic('eye', 22, 2, 'opacity:.6')}</button>`).join('')}</div>
 <div class="bas"><p class="c mut" style="font-size:15px">Mot oublié ? Touche ton prénom.</p>${cta('versVote', 'Passer au vote', 'arrow')}</div>`;
   },
   vote() {
     const g = S.g;
-    return `<div class="haut">${croix()}<h1>Qui est l’intrus ?</h1></div><p class="mut" style="margin:-4px 0 14px">Manche ${S.manche}, tour ${g.tour}. Votez à main levée. En cas d’égalité, ${g.j.some(p => p.bonus === 'justice') ? 'la justice tranche' : 'revotez entre les ex æquo'}.</p>${grille()}
+    return `<div class="haut">${croix()}<h1>Qui est l’intrus ?</h1>${aide()}</div><p class="mut" style="margin:-4px 0 14px">Manche ${S.manche}, tour ${g.tour}. Votez à main levée. En cas d’égalité, ${g.j.some(p => p.bonus === 'justice') ? 'la justice tranche' : 'revotez entre les ex æquo'}.</p>${grille()}
 <div class="bas">${cta('elimine', g.sel === null ? 'Choisissez quelqu’un' : `<span>Éliminer ${esc(nom(g.sel))}</span>`, '', g.sel === null ? 'disabled' : '')}<button class="lien" data-a="versDebat">Revenir au débat</button></div>`;
   },
   vengeance() {
@@ -229,10 +234,11 @@ function grille() {
 }
 
 /* ---------- affichage ---------- */
+const typo = h => h.replace(/ ([?!»])/g, '\u00a0$1').replace(/ : /g, '\u00a0: ').replace(/« /g, '«\u00a0');
 function dessine(nouveau) {
   document.documentElement.dataset.mode = S.mode;
   document.querySelector('meta[name=theme-color]').content = S.mode === 'famille' ? '#FFC928' : '#10123A';
-  app.innerHTML = ECRANS[S.ecran]().replace(/ ([?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+  app.innerHTML = typo(ECRANS[S.ecran]());
   app.classList.toggle('neuf', !!nouveau);
   if (nouveau) {
     scrollTo(0, 0);
@@ -249,7 +255,33 @@ function demander(titre, texte, oui, faire) {
   app.inert = true;
   dlg.querySelector('[data-a=non]').focus();
 }
-function fermer() { dlg.innerHTML = ''; app.inert = false; }
+function fermer() {
+  const regles = dlg.className === 'plein';
+  dlg.innerHTML = ''; dlg.className = ''; app.inert = false;
+  document.body.style.overflow = '';
+  if (regles) app.querySelector('[data-a=regles]')?.focus();
+}
+
+function pageRegles() {
+  const role = (i, n, t) => `<div class="regle">${ic(i, 28, 2)}<p><b>${n}</b>${t}</p></div>`;
+  return `<div class="feuille" role="dialog" aria-modal="true" aria-labelledby="rt">
+<div class="haut"><h1 id="rt" tabindex="-1">Les règles</h1><button class="rond" data-a="non" aria-label="Fermer les règles">${ic('x', 24)}</button></div>
+<h2>Le but</h2><p>Tout le monde reçoit un mot secret, mais des intrus se cachent parmi vous. Trouvez-les avant qu’il ne reste qu’un civil.</p>
+<h2>Qui est qui ?</h2>
+<div class="carton">${role('users', 'Les civils', 'Ils ont tous le même mot.')}${role('mask', 'L’Undercover', 'Son mot est proche de celui des civils. Il ne sait pas qu’il est l’intrus.')}${role('ghost', 'Mister White', 'Il n’a pas de mot. Il écoute et fait semblant.')}</div>
+<h2>Un tour</h2>
+<ol><li>L’appli tire au sort qui commence. Au premier tour, ce n’est jamais Mister White.</li><li>Chacun son tour, dites un mot qui évoque le vôtre. Ni trop clair, ni trop vague !</li><li>Débattez, puis votez à main levée pour éliminer quelqu’un.</li><li>Son rôle est révélé. Si c’est Mister White, il peut tenter de deviner le mot des civils.</li><li>S’il reste des intrus et au moins deux civils, on repart pour un tour.</li></ol>
+<h2>Qui gagne ?</h2>
+<div class="carton"><div class="ligne"><p><b>Les civils</b>quand tous les intrus sont sortis</p><span class="t">+${POINTS.civil}</span></div><div class="ligne"><p><b>L’Undercover</b>s’il est encore là quand il ne reste qu’un civil</p><span class="t">+${POINTS.undercover}</span></div><div class="ligne"><p><b>Mister White</b>pareil, ou s’il devine le mot des civils : il gagne alors tout seul</p><span class="t">+${POINTS.white}</span></div></div>
+<h2>Les rôles bonus</h2><p>En option, à activer avec le nombre de joueurs.</p>
+<div class="carton">${Object.values(BONUS).map(b => `<p><b>${b.nom}</b>${b.desc}</p>`).join('')}</div>
+<div class="bas">${cta('non', 'Compris !', 'check')}</div></div>`;
+}
+
+// Chrome signale quand l'appli peut s'installer : on montre alors un bouton sur l'accueil.
+let invite = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; if (MOTS && S.ecran === 'accueil' && !dlg.innerHTML) dessine(); });
+addEventListener('appinstalled', () => { invite = null; if (S.ecran === 'accueil') dessine(); });
 
 let veille = null;
 async function resterAllume() { try { veille = await navigator.wakeLock?.request('screen'); } catch { /* non disponible */ } }
@@ -320,6 +352,15 @@ const A = {
   versScores() { aller('scores'); },
   terminer() { demander('Terminer la partie ?', 'Les scores repartiront de zéro.', 'Terminer', () => { S = neuf(); veille?.release?.(); dessine(true); }); },
   quitter() { demander('Quitter la manche ?', 'Cette manche ne comptera pas. Les scores sont gardés.', 'Quitter', () => { S.manche--; S.g = null; if (S.noms.filter(Boolean).length < S.n) oublierJoueurs(); aller('mots'); }); },
+  async installer() { const e = invite; invite = null; if (e) { e.prompt(); await e.userChoice; } dessine(); },
+  regles() {
+    dlg.className = 'plein';
+    dlg.innerHTML = typo(pageRegles());
+    app.inert = true;
+    document.body.style.overflow = 'hidden';
+    dlg.scrollTop = 0;
+    dlg.querySelector('h1').focus({ preventScroll: true });
+  },
   oui() { const f = dlg.faire; fermer(); f(); },
   non() { fermer(); }
 };

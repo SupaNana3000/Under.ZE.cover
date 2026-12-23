@@ -13,7 +13,7 @@ Le jeu de l'intrus, sur un seul téléphone, sans internet. Deux ambiances : Fam
 
 Ouvre l'adresse une première fois avec internet.
 
-- **Android (Chrome)** : menu ⋮, puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».
+- **Android (Chrome)** : bouton « Installer l'appli » sur l'accueil, ou menu ⋮ puis « Ajouter à l'écran d'accueil ». Il faut le vrai navigateur Chrome, pas l'appli Google ni un lien ouvert dans WhatsApp.
 - **iPhone (Safari)** : bouton Partager, puis « Sur l'écran d'accueil ». Ouvre ensuite l'appli une fois depuis son icône avec internet.
 
 Après ça, elle marche hors ligne.
@@ -37,6 +37,7 @@ Une mise à jour arrive sur le téléphone à la deuxième ouverture avec intern
 
 ## Les règles comptées par l'appli
 
+- L'appli tire au sort le premier joueur à chaque tour. Mister White ne peut pas ouvrir le premier tour d'une manche, mais il peut commencer les suivants.
 - Les civils gagnent quand tous les intrus sont sortis : 2 points chacun.
 - Les intrus encore en jeu gagnent quand il ne reste qu'un civil : 10 points pour un Undercover, 6 pour Mister White.
 - Mister White éliminé peut deviner le mot des civils : s'il trouve, il gagne seul et prend 6 points.
