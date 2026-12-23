@@ -6,7 +6,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);transition:background .3s}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--moyen) 16px/1.35 var(--texte);transition:background .3s,color .3s;overflow-x:clip;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
-#app{min-height:100vh;min-height:100dvh;max-width:460px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+#app{--z:1;max-width:calc(460px/var(--z));margin:0 auto;padding:max(20px,calc(env(safe-area-inset-top)/var(--z))) 20px max(20px,calc(env(safe-area-inset-bottom)/var(--z)));display:flex;flex-direction:column}
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
@@ -29,7 +29,7 @@ svg{flex:none;display:block}
 /* accueil */
 .logo{font-size:min(52px,12.5vw)}
 .art{height:160px;display:flex;align-items:flex-end;justify-content:center}
-[data-mode=adulte] .art{align-items:center;gap:26px}
+[data-mode=adulte] .art{align-items:center;gap:min(26px,4vw)}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 26px}
 .mode{height:168px;border:4px solid transparent;border-radius:28px;background:rgba(255,255,255,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:15px}
 [data-mode=adulte] .mode{background:var(--panel);border-color:var(--edge)}
@@ -49,7 +49,7 @@ svg{flex:none;display:block}
 [aria-pressed=true]>.inter::after{left:28px}
 /* mes mots */
 .ajout{display:flex;align-items:center;justify-content:center;gap:8px}
-.champ.solo{gap:5px;font-size:15px;margin:9px 0 14px}.champ.solo input{height:58px;font-size:20px;border-radius:18px}
+.champ.solo{gap:5px;font-size:15px;margin:0 0 12px}.champ.solo input{height:58px;font-size:20px;border-radius:18px}
 .saisie{border:0;padding:0;margin:0 0 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .saisie legend{padding:0;margin-bottom:6px;font-size:15px}
 .saisie input{width:100%;height:50px;border-radius:16px;border:2px solid var(--ink);background:var(--panel);font-size:16px;font-weight:700;padding:0 13px}
@@ -60,6 +60,13 @@ svg{flex:none;display:block}
 [data-mode=adulte] .alerte{color:#FF9C9C}
 .aides{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .erreur+.cta{margin-top:10px}
+/* rangées qui glissent de côté */
+.puces.defile{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px}
+.puces.defile::-webkit-scrollbar{display:none}.defile .puce{flex:none;white-space:nowrap}
+.puces.deuxr{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content}
+.uneligne{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.erreur:empty{min-height:0}
+.astuce{font-size:15px;margin-bottom:6px}
 /* joueurs */
 .foule{min-height:150px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:8px 5px;margin-bottom:14px}
 .carton{background:var(--panel);border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:14px}
@@ -82,7 +89,7 @@ svg{flex:none;display:block}
 .champ input{width:100%;height:64px;border-radius:20px;border:3px solid var(--ink);background:var(--panel);font-size:24px;font-weight:700;padding:0 20px}
 [data-mode=adulte] .champ input{border:2px solid var(--acc)}
 .erreur{min-height:22px;font-size:15px}
-.carte{width:min(290px,100%);height:min(400px,54dvh);min-height:290px;border-radius:32px;border:8px solid #fff;box-shadow:0 10px 0 #D9A200;background:#7B4DFF;color:#fff;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:17px;font-weight:700}
+.carte{width:min(290px,100%);height:clamp(270px,calc(var(--h,800px)*.5),420px);border-radius:32px;border:8px solid #fff;box-shadow:0 10px 0 #D9A200;background:#7B4DFF;color:#fff;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:17px;font-weight:700}
 .carte.vu{background:#fff;color:#2B1747}
 [data-mode=adulte] .carte{border:2px solid #4BE3F5;box-shadow:0 0 30px rgba(75,227,245,.35);background:var(--panel);color:#fff}
 .mot{font-family:var(--titre);font-weight:400;line-height:1.1;text-shadow:var(--halo);max-width:100%;overflow-wrap:break-word;hyphens:auto}
@@ -112,11 +119,13 @@ svg{flex:none;display:block}
 .rang{min-height:56px;display:flex;align-items:center;gap:12px;font-size:17px}
 .rang .nom{flex:1;overflow:hidden;text-overflow:ellipsis}.rang small{display:block;font-size:14px;color:var(--pmut)}
 .rang .rg{width:20px;color:var(--pmut)}
-.podium{min-height:310px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;margin-top:10px}
+.liste.deux{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;padding:6px 10px}
+.deux .rang{gap:5px;font-size:15px}.deux .rang small{font-size:12px;letter-spacing:-.01em;line-height:1.15;white-space:normal}.deux .rang svg{width:28px}.deux .rang .t{font-size:18px!important}.deux .rang .nom{white-space:nowrap}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;margin-top:10px}
 .podium+.liste{border-radius:0 0 24px 24px}
 .podium>div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:16px}
 .podium .nom{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.marche{width:100%;border-radius:20px 20px 0 0;display:grid;place-items:center;font:400 36px/1 var(--titre);background:var(--col);color:#2B1747}
+.marche{width:100%;height:calc(var(--haut)*1px);border-radius:20px 20px 0 0;display:grid;place-items:center;font:400 36px/1 var(--titre);background:var(--col);color:#2B1747}
 [data-mode=adulte] .marche{border:2px solid var(--col);border-bottom:0;color:var(--col);background:var(--panel)}
 /* dialogue */
 #dialogue:not(:empty){position:fixed;inset:0;background:rgba(16,10,40,.65);display:grid;place-items:end center;padding:20px;z-index:5}
@@ -135,5 +144,24 @@ svg{flex:none;display:block}
 @keyframes entre{from{transform:translateY(10px);opacity:.4}to{transform:none;opacity:1}}
 .neuf>*{animation:entre .25s ease-out}
 @media(max-width:350px){.puce{padding:0 10px;font-size:14px}.carton{padding:14px}.pm{width:44px}}
-@media(max-height:700px){.art{height:120px}[data-mode=famille] .art svg:nth-child(2){height:116px;width:97px}[data-mode=famille] .art svg{height:84px;width:70px}.mode{height:130px}.foule{min-height:110px}}
+/* écran resserré quand la hauteur manque (voir ajuster() dans app.js) */
+#app.serre{padding-top:max(12px,calc(env(safe-area-inset-top)/var(--z)));padding-bottom:max(12px,calc(env(safe-area-inset-bottom)/var(--z)))}
+.serre .haut{margin-bottom:8px}.serre .bas{padding-top:8px;gap:4px}
+.serre .cta{min-height:54px;font-size:20px;border-radius:19px}.serre .lien{min-height:40px;font-size:16px}
+.serre .pousse{gap:12px;padding:4px 0}.serre .pousse>svg{max-height:110px;width:auto}
+.serre .art{height:116px}.serre .art svg{height:84px;width:auto}.serre .art svg:nth-child(2){height:112px}
+.serre .logo{font-size:min(46px,12vw)}.serre .mode{height:124px;border-radius:24px;gap:4px}.serre .modes{margin:10px 0 14px}
+.serre .tout{min-height:56px;padding:6px 16px;margin-bottom:12px!important}.serre .tout.coquin{margin:6px 0 0!important}
+.serre .puces{gap:6px;margin-block:6px 10px}.serre .puce{min-height:40px;padding:0 11px;font-size:14px;gap:6px}
+.serre .foule{min-height:0;gap:4px;margin-bottom:8px}.serre .foule svg{height:40px;width:auto}
+.serre .carton{padding:12px;gap:8px;border-radius:24px}.serre .gros{width:52px;height:52px}.serre .nb{font-size:42px}
+.serre .role{padding-top:8px}.serre .role .pm{height:42px}.serre .bonus{min-height:46px}
+.serre .champ.solo{margin:0 0 8px}.serre .champ.solo input{height:48px}.serre .saisie{gap:6px;margin-bottom:8px}.serre .saisie input{height:44px}.serre .aides{margin-bottom:6px}.serre .alerte{margin-bottom:8px;font-size:14px}
+.serre .carte{height:clamp(240px,calc(var(--h,800px)*.44),400px)}
+.serre .ordre{gap:6px}.serre .pers{min-height:50px;border-radius:17px}.serre .pers svg{max-height:38px}
+.serre .grille{grid-auto-rows:minmax(88px,1fr);gap:8px}.serre .vote{padding:4px;gap:3px;font-size:16px;border-width:3px}.serre .vote>svg{height:56px;width:auto}.serre .trois .vote{font-size:14px}.serre .trois .vote>svg{height:44px}.serre .vote small{padding:1px 8px}
+.serre .duo{margin:8px 0;gap:8px}.serre .duo div{padding:8px 6px}.serre .rang{min-height:46px}.serre .rang svg{max-height:38px}
+.serre .marche{height:calc(var(--haut)*.62px);font-size:30px}.serre .podium>div>svg:last-of-type{height:66px;width:auto}
+.mini .foule,.mini .astuce{display:none}.mini .marche{height:calc(var(--haut)*.42px);min-height:36px;font-size:24px}
+.mini .pousse>svg{max-height:80px}.mini .rond{width:44px;height:44px}.mini .haut{min-height:44px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

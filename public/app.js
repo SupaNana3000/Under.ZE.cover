@@ -215,7 +215,7 @@ function verifier() {
   const n = mots.filter(x => x.trim()).length, neufs = n * (n - 1) / 2 - existants.length;
   let texte = '';
   if (doubles.length) texte = `« ${doubles[0]} » est écrit deux fois.`;
-  else if (existants.length) texte = (existants.length > 1 ? 'Ces associations existent déjà : ' : 'Cette association existe déjà : ') + existants.join(', ') + '.' + (neufs ? ' Tu peux changer le mot en rouge, ou garder : seuls les nouveaux duos seront ajoutés.' : '');
+  else if (existants.length) texte = (existants.length > 1 ? 'Ces associations existent déjà : ' : 'Cette association existe déjà : ') + existants.join(', ') + '.' + (neufs ? ' Seuls les nouveaux duos seront ajoutés.' : '');
   return { rouges, texte, doubles: doubles.length, neufs };
 }
 // Mise à jour pendant la frappe, sans redessiner la page (le clavier resterait fermé).
@@ -223,6 +223,7 @@ function signaler() {
   const v = verifier();
   app.querySelectorAll('[data-f]').forEach((c, i) => c.setAttribute('aria-invalid', v.rouges.has(i)));
   document.getElementById('alerte').textContent = v.texte ? typo(v.texte) : '';
+  ajuster();
 }
 
 /* ---------- écrans ---------- */
@@ -249,22 +250,17 @@ ${ad ? `<h2>Entre adultes</h2><button class="tout coquin" data-a="coquin" aria-p
   ajout() {
     const f = S.form, ad = S.mode === 'adulte', liste = mesMotsVisibles();
     const themes = MOTS.themes.filter(t => t.groupe !== 'coquin' || f.public === 'adulte');
-    const nomTheme = id => esc(MOTS.themes.find(t => t.id === id)?.nom || id);
     const pub = (v, i, l) => `<button class="puce" data-a="fPublic" data-v="${v}" aria-pressed="${f.public === v}">${ic(i, 18)}${l}</button>`;
-    return `<div class="haut"><button class="rond" data-a="retour" aria-label="Retour">${ic('back', 24)}</button><h1>Mes mots</h1></div>
+    return `<div class="haut"><button class="rond" data-a="retour" aria-label="Retour">${ic('back', 24)}</button><h1>Mes mots</h1>${liste.length ? `<button class="puce installer" style="margin:0" data-a="fListe">Mes groupes (${liste.length})</button>` : ''}</div>
 ${ad ? `<h2>Pour qui ?</h2><div class="puces">${pub('tous', 'house', 'Famille')}${pub('adulte', 'mask', 'Adultes')}</div>` : ''}
-<h2>Dans quelle catégorie ?</h2><div class="puces">${themes.map(t => `<button class="puce" data-a="fTheme" data-v="${t.id}" aria-pressed="${f.theme === t.id}">${ic(t.id === 'coquin' ? 'flame' : THEME_ICONE[t.id] || 'star', 18)}${esc(t.nom)}</button>`).join('')}</div>
-<h2>Un mot, et ceux qui lui ressemblent</h2>
+<h2>Dans quelle catégorie ?</h2><div class="puces defile deuxr">${themes.map(t => `<button class="puce" data-a="fTheme" data-v="${t.id}" aria-pressed="${f.theme === t.id}">${ic(t.id === 'coquin' ? 'flame' : THEME_ICONE[t.id] || 'star', 18)}${esc(t.nom)}</button>`).join('')}</div>
 <label class="champ solo">Ton mot<input id="motA" data-f="a" maxlength="32" autocomplete="off" enterkeyhint="next" value="${esc(f.a)}"></label>
 <fieldset class="saisie"><legend>Associe-lui 4 ou 5 mots proches</legend>${f.b.map((m, i) => `<input aria-describedby="alerte" data-f="${i}" maxlength="32" autocomplete="off" enterkeyhint="${i < ASSOCIES - 1 ? 'next' : 'done'}" aria-label="Mot associé ${i + 1}" placeholder="Mot ${i + 1}" value="${esc(m)}">`).join('')}</fieldset>
 <p class="alerte" id="alerte" role="status"></p>
 <div class="aides"><button class="puce" data-a="fIdees">${ic('bulb', 18)}M’aider à trouver</button><button class="puce" data-a="fGroupe">${ic('shuffle', 18)}Tout proposer</button></div>
-${f.idees ? `<p style="margin-bottom:8px">Pour aller avec « ${esc(f.a.trim())} » :</p><div class="puces" style="margin-top:0">${ideesAffichees().map(m => `<button class="puce" data-a="fIdee" data-v="${esc(m)}" aria-pressed="${f.b.some(x => simple(x) === simple(m))}">${esc(m)}</button>`).join('')}</div>` : ''}
+${f.idees ? `<div class="puces defile" aria-label="Idées pour aller avec ${esc(f.a.trim())}">${ideesAffichees().map(m => `<button class="puce" data-a="fIdee" data-v="${esc(m)}" aria-pressed="${f.b.some(x => simple(x) === simple(m))}">${esc(m)}</button>`).join('')}</div>` : ''}
 <p class="erreur" id="erreur" role="status">${f.erreur || f.info}</p>
-${cta('fAjouter', 'Ajouter ces mots', 'plus')}
-<p class="c mut" style="margin-top:12px;font-size:15px">À chaque manche, l’appli tire deux mots au hasard dans le groupe. Même toi, tu ne sauras pas quel est l’autre.</p>
-${liste.length ? `<h2 style="margin:26px 0 9px">Mes groupes (${liste.length})</h2><div class="liste">${liste.map(p => `<div class="rang"><span class="nom">${esc(p.mots.join(', '))}<small>${nomTheme(p.theme)}, ${p.public === 'tous' ? 'famille' : 'adultes'}</small></span><button class="pm" data-a="fRetirer" data-v="${esc(p.id)}" aria-label="Retirer ${esc(p.mots.join(', '))}">${ic('x', 22)}</button></div>`).join('')}</div>
-<button class="lien" data-a="fCopier" style="margin-top:8px">Copier mes mots</button>` : ''}`;
+<div class="bas">${liste.length ? '' : '<p class="c mut astuce">Le jeu tirera deux mots au hasard dans le groupe : même toi, tu ne sauras pas lesquels.</p>'}${cta('fAjouter', 'Ajouter ces mots', 'plus')}</div>`;
   },
   joueurs() {
     const t = S.n > 10 ? 46 : 50;
@@ -277,7 +273,7 @@ ${liste.length ? `<h2 style="margin:26px 0 9px">Mes groupes (${liste.length})</h
 <button class="bascule" data-a="bonus" aria-pressed="${S.bonus}">Rôles bonus<i class="inter"></i></button>
 ${S.bonus ? Object.entries(BONUS).map(([k, b]) => `<button class="bonus" data-a="unBonus" data-v="${k}" aria-pressed="${S.bonusOk.includes(k) && S.n >= b.min}" ${S.n < b.min ? 'disabled' : ''}><span><b>${b.nom}</b>${S.n < b.min ? 'À partir de ' + b.min + ' joueurs.' : b.desc}</span><i class="inter"></i></button>`).join('') : ''}
 </div>
-<div class="bas">${S.noms.length ? `<p class="c">Avec ${esc(S.noms.join(', '))}</p><button class="lien" data-a="autresJoueurs">Changer de joueurs</button>` : ''}${cta('jouer', 'C’est parti !', 'arrow')}</div>`;
+<div class="bas">${S.noms.length ? `<p class="c uneligne">Avec ${esc(S.noms.join(', '))}</p><button class="lien" data-a="autresJoueurs">Changer de joueurs</button>` : ''}${cta('jouer', 'C’est parti !', 'arrow')}</div>`;
   },
   carte() {
     const g = S.g, i = g.revoir ?? g.i, p = g.j[i], fam = S.mode === 'famille';
@@ -335,7 +331,7 @@ ${cta('suivant', g.revoir !== null ? 'Retour au débat' : g.i < S.n - 1 ? 'Au su
     const r = { civil: 'Civil', undercover: 'Undercover', white: 'Mister White' };
     return `<div class="c" style="padding-top:12px"><h1 style="font-size:32px">${titre}</h1></div>
 <div class="duo" lang="fr"><div>Mot des civils<b>${esc(g.civil)}</b></div><div>Mot de l’Undercover<b>${esc(g.undercover)}</b></div></div>
-<div class="liste">${g.j.map((p, i) => `<div class="rang">${perso(i, 36)}<span class="nom">${esc(nom(i))}<small>${r[p.role]}${p.bonus ? ', ' + BONUS[p.bonus].nom.toLowerCase() : ''}</small></span><span class="t" style="font-size:22px">${g.gagnants[i] ? '+' + POINTS[p.role] : '0'}</span></div>`).join('')}</div>
+<div class="liste ${S.n > 6 ? 'deux' : ''}">${g.j.map((p, i) => `<div class="rang">${perso(i, 36)}<span class="nom">${esc(nom(i))}<small>${r[p.role]}${p.bonus && S.n < 7 ? ', ' + BONUS[p.bonus].nom.toLowerCase() : ''}</small></span><span class="t" style="font-size:22px">${g.gagnants[i] ? '+' + POINTS[p.role] : '0'}</span></div>`).join('')}</div>
 <div class="bas">${cta('versScores', 'Voir les scores', 'trophy')}</div>`;
   },
   scores() {
@@ -343,10 +339,10 @@ ${cta('suivant', g.revoir !== null ? 'Retour au débat' : g.i < S.n - 1 ? 'Au su
     const rang = x => cl.findIndex(y => y.s === x.s) + 1;
     const ega = cl.filter(x => x.s === cl[0].s).length > 1, fam = S.mode === 'famille';
     const col = fam ? ['#FF6B5E', '#19C2B0', '#B79BFF'] : ['#FF6FB1', '#4BE3F5', '#C79BFF'], h = [150, 108, 78];
-    const marche = k => { const x = cl[k], r = rang(x) - 1; return `<div>${r === 0 ? ic('crown', 32, 2.2, fam ? '' : 'color:#FFC65C') : ''}${perso(x.i, 74)}<span class="nom">${esc(nom(x.i))}</span><div class="marche" style="--col:${col[r]};height:${h[r]}px">${x.s}</div></div>`; };
+    const marche = k => { const x = cl[k], r = rang(x) - 1; return `<div>${r === 0 ? ic('crown', 32, 2.2, fam ? '' : 'color:#FFC65C') : ''}${perso(x.i, 74)}<span class="nom">${esc(nom(x.i))}</span><div class="marche" style="--col:${col[r]};--haut:${h[r]}">${x.s}</div></div>`; };
     return `<div class="c" style="padding-top:12px"><h1>${ega ? 'Égalité en tête !' : esc(nom(cl[0].i)) + ' mène la partie'}</h1><p class="mut" style="margin-top:6px">Après ${S.manche} manche${S.manche > 1 ? 's' : ''}</p></div>
 <div class="podium">${marche(1)}${marche(0)}${marche(2)}</div>
-${cl.length > 3 ? `<div class="liste">${cl.slice(3).map(x => `<div class="rang"><span class="rg">${rang(x)}</span>${perso(x.i, 36)}<span class="nom">${esc(nom(x.i))}</span><span class="t" style="font-size:22px">${x.s}</span></div>`).join('')}</div>` : ''}
+${cl.length > 3 ? `<div class="liste ${cl.length > 6 ? 'deux' : ''}">${cl.slice(3).map(x => `<div class="rang"><span class="rg">${rang(x)}</span>${perso(x.i, 36)}<span class="nom">${esc(nom(x.i))}</span><span class="t" style="font-size:22px">${x.s}</span></div>`).join('')}</div>` : ''}
 <div class="bas">${cta('jouer', 'Manche suivante', 'arrow')}<button class="lien" data-a="versMots">Changer les réglages</button><button class="lien" data-a="terminer">Terminer la partie</button></div>`;
   }
 };
@@ -358,7 +354,39 @@ function grille() {
 
 /* ---------- affichage ---------- */
 const typo = h => h.replace(/ ([?!»])/g, '\u00a0$1').replace(/ : /g, '\u00a0: ').replace(/« /g, '«\u00a0');
+// Tout doit tenir dans la hauteur du téléphone. Si l'écran déborde, on le resserre par étapes
+// (moins d'air, dessins plus petits), et en dernier recours on réduit l'ensemble.
+const ZOOM_MIN = .62;
+function ajuster() {
+  const clavier = document.activeElement?.matches('input') && innerWidth === largeur && innerHeight < hauteur * .8;
+  const H = clavier ? hauteur : innerHeight, tient = () => document.body.offsetHeight <= H;
+  const zoomer = z => { app.style.zoom = z === 1 ? '' : z; app.style.setProperty('--z', z); };
+  document.documentElement.style.setProperty('--h', H + 'px');
+  app.style.minHeight = '0';
+  app.classList.remove('serre', 'mini');
+  zoomer(1);
+  let z = 1;
+  if (!tient()) app.classList.add('serre');
+  if (!tient()) app.classList.add('mini');
+  if (!tient()) {
+    let bas = ZOOM_MIN, haut = 1;
+    for (let k = 0; k < 7; k++) { z = (bas + haut) / 2; zoomer(z); if (tient()) bas = z; else haut = z; }
+    z = bas;
+    zoomer(z);
+  }
+  app.style.minHeight = H / z - .5 + 'px';
+}
+let hauteur = innerHeight, largeur = innerWidth;
+addEventListener('resize', () => {
+  // Le clavier qui s'ouvre n'est pas un changement d'écran : on ne rétrécit rien.
+  if (document.activeElement?.matches('input') && innerWidth === largeur && innerHeight < hauteur * .8) return;
+  hauteur = innerHeight; largeur = innerWidth;
+  if (app.innerHTML) ajuster();
+});
+document.fonts?.addEventListener?.('loadingdone', () => { if (app.innerHTML) ajuster(); });
+
 function dessine(nouveau) {
+  const glisse = nouveau ? [] : [...app.querySelectorAll('.defile')].map(d => d.scrollLeft);
   document.documentElement.dataset.mode = S.mode;
   document.querySelector('meta[name=theme-color]').content = S.mode === 'famille' ? '#FFC928' : '#10123A';
   app.innerHTML = typo(ECRANS[S.ecran]());
@@ -368,12 +396,27 @@ function dessine(nouveau) {
     const h = app.querySelector('h1');
     if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   }
-  if (S.ecran === 'ajout') signaler();
+  if (S.ecran === 'ajout') signaler(); else ajuster();
+  app.querySelectorAll('.defile').forEach((d, i) => {
+    d.scrollLeft = glisse[i] || 0;
+    const choisi = nouveau && d.querySelector('[aria-pressed=true]');
+    if (choisi) d.scrollLeft = choisi.offsetLeft - 40;
+  });
   ecrire(CLE, S);
 }
 function aller(e) { S.ecran = e; dessine(true); }
 
+function ouvrirFeuille(html) {
+  dlg.className = 'plein';
+  dlg.innerHTML = typo(html);
+  app.inert = true;
+  document.body.style.overflow = 'hidden';
+  dlg.scrollTop = 0;
+  dlg.querySelector('h1').focus({ preventScroll: true });
+}
+
 function demander(titre, texte, oui, faire) {
+  dlg.className = '';
   dlg.innerHTML = `<div class="boite" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">${titre}</h2><p>${texte}</p>${cta('oui', oui, '')}<button class="lien" data-a="non">Annuler</button></div>`;
   dlg.faire = faire;
   app.inert = true;
@@ -464,16 +507,23 @@ const A = {
     f.a = ''; f.b = Array(ASSOCIES).fill(''); f.idees = null;
     A.fDire(mots.length < 4 ? 'Ajouté ! Avec 4 ou 5 mots associés, ce serait plus dur à deviner.' : `C’est ajouté : ${mots.length} mots, ${v.neufs} nouveaux duos !`, true);
   },
+  fListe() {
+    const liste = mesMotsVisibles(), nomTheme = id => esc(MOTS.themes.find(t => t.id === id)?.nom || id);
+    ouvrirFeuille(`<div class="feuille" role="dialog" aria-modal="true" aria-labelledby="rt">
+<div class="haut"><h1 id="rt" tabindex="-1">Mes groupes</h1><button class="rond" data-a="non" aria-label="Fermer">${ic('x', 24)}</button></div>
+<div class="liste">${liste.map(p => `<div class="rang"><span class="nom">${esc(p.mots.join(', '))}<small>${nomTheme(p.theme)}, ${p.public === 'tous' ? 'famille' : 'adultes'}</small></span><button class="pm" data-a="fRetirer" data-v="${esc(p.id)}" aria-label="Retirer ${esc(p.mots.join(', '))}">${ic('x', 22)}</button></div>`).join('')}</div>
+<button class="lien" data-a="fCopier" style="margin-top:8px">Copier mes mots</button></div>`);
+  },
   fRetirer(b) {
     const p = mesMots().find(x => x.id === b.dataset.v);
-    if (p) demander('Retirer ce groupe ?', esc(p.mots.join(', ')), 'Retirer', () => { rangerMesMots(mesMots().filter(x => x.id !== p.id)); A.fDire(''); });
+    if (p) demander('Retirer ce groupe ?', esc(p.mots.join(', ')), 'Retirer', () => { rangerMesMots(mesMots().filter(x => x.id !== p.id)); A.fDire(''); if (mesMotsVisibles().length) A.fListe(); });
   },
   async fCopier() {
     const nomT = id => MOTS.themes.find(t => t.id === id)?.nom || id;
     const texte = mesMotsVisibles().map(p => `${nomT(p.theme)} (${p.public === 'tous' ? 'famille' : 'adultes'}) : ${p.mots.join(', ')}`).join('\n');
     try { await navigator.clipboard.writeText(texte); A.fDire('Copié ! Tu peux coller la liste où tu veux.', true); }
     catch { A.fDire('La copie n’a pas marché sur ce téléphone.'); }
-    document.getElementById('erreur')?.scrollIntoView({ block: 'center' });
+    fermer();
   },
   nb(b) {
     const n = S.n + +b.dataset.d;
@@ -526,14 +576,7 @@ const A = {
   terminer() { demander('Terminer la partie ?', 'Les scores repartiront de zéro.', 'Terminer', () => { S = neuf(); veille?.release?.(); dessine(true); }); },
   quitter() { demander('Quitter la manche ?', 'Cette manche ne comptera pas. Les scores sont gardés.', 'Quitter', () => { S.manche--; S.g = null; if (S.noms.filter(Boolean).length < S.n) oublierJoueurs(); aller('mots'); }); },
   async installer() { const e = invite; invite = null; if (e) { e.prompt(); await e.userChoice; } dessine(); },
-  regles() {
-    dlg.className = 'plein';
-    dlg.innerHTML = typo(pageRegles());
-    app.inert = true;
-    document.body.style.overflow = 'hidden';
-    dlg.scrollTop = 0;
-    dlg.querySelector('h1').focus({ preventScroll: true });
-  },
+  regles() { ouvrirFeuille(pageRegles()); },
   oui() { const f = dlg.faire; fermer(); f(); },
   non() { fermer(); }
 };
@@ -567,6 +610,9 @@ addEventListener('popstate', () => {
   else if (['mots', 'joueurs', 'ajout'].includes(S.ecran)) A.retour();
   else if (['carte', 'debat', 'vote'].includes(S.ecran)) A.quitter();
 });
+
+// Sur iPhone, évite que la page zoome toute seule quand on touche un champ.
+if (/iP(hone|ad|od)/.test(navigator.userAgent)) document.querySelector('meta[name=viewport]').content += ', maximum-scale=1';
 
 /* ---------- démarrage ---------- */
 (async () => {
