@@ -1,7 +1,7 @@
 // Garde l'appli sur le téléphone pour qu'elle marche sans internet.
 // Les fichiers sont servis depuis le téléphone, puis mis à jour en arrière-plan :
 // une nouvelle version apparaît à l'ouverture suivante.
-const CACHE = 'undercover-5';
+const CACHE = 'undercover-7';
 const FICHIERS = ['./', 'style.css', 'dessins.js', 'app.js', 'mots.json', 'manifest.webmanifest',
   'fonts/nunito.woff2', 'fonts/outfit.woff2', 'fonts/tiltneon.woff2', 'icons/icone-192.png', 'icons/icone-180.png'];
 const POLICE = 'https://fonts.googleapis.com/css2?family=Titan+One&display=swap';

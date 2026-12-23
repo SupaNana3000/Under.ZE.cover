@@ -47,6 +47,19 @@ svg{flex:none;display:block}
 .inter::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:13px;background:#fff;transition:left .2s}
 [aria-pressed=true]>.inter{background:var(--acc)}[data-mode=adulte] [aria-pressed=true]>.inter{background:#FF6FB1}
 [aria-pressed=true]>.inter::after{left:28px}
+/* mes mots */
+.ajout{display:flex;align-items:center;justify-content:center;gap:8px}
+.champ.solo{gap:5px;font-size:15px;margin:9px 0 14px}.champ.solo input{height:58px;font-size:20px;border-radius:18px}
+.saisie{border:0;padding:0;margin:0 0 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.saisie legend{padding:0;margin-bottom:6px;font-size:15px}
+.saisie input{width:100%;height:50px;border-radius:16px;border:2px solid var(--ink);background:var(--panel);font-size:16px;font-weight:700;padding:0 13px}
+[data-mode=adulte] .saisie input{border-color:var(--acc)}.saisie input::placeholder{color:var(--pmut);opacity:.8;font-weight:500}
+[data-mode] .champ input[aria-invalid=true],[data-mode] .saisie input[aria-invalid=true]{border-color:#D3232F;background:#FFE1DE;color:#7A0F17}
+[data-mode=adulte] .champ input[aria-invalid=true],[data-mode=adulte] .saisie input[aria-invalid=true]{border-color:#FF6B6B;background:#4A1830;color:#fff}
+.alerte{color:#9B1019;font-size:15px;font-weight:var(--fort);margin-bottom:12px}.alerte:empty{display:none}
+[data-mode=adulte] .alerte{color:#FF9C9C}
+.aides{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.erreur+.cta{margin-top:10px}
 /* joueurs */
 .foule{min-height:150px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:8px 5px;margin-bottom:14px}
 .carton{background:var(--panel);border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:14px}

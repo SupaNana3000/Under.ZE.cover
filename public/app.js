@@ -2,7 +2,7 @@
 /* Undercover : tout le jeu tient ici. Les mots sont dans mots.json, les dessins dans dessins.js. */
 
 const app = document.getElementById('app'), dlg = document.getElementById('dialogue');
-const CLE = 'undercover-partie', CLE_VUS = 'undercover-vus', CLE_NOMS = 'undercover-prenoms';
+const CLE = 'undercover-partie', CLE_VUS = 'undercover-vus', CLE_NOMS = 'undercover-prenoms', CLE_MOTS = 'undercover-mes-mots';
 const MAX = 12, MIN = 3;
 const POINTS = { civil: 2, undercover: 10, white: 6 };
 const THEME_ICONE = { animaux: 'paw', nourriture: 'utensils', maison: 'house', metiers: 'job', sports: 'trophy', 'jeux-video': 'game', films: 'film', lieux: 'pin', musique: 'music', anneaux: 'mount', pokemon: 'zap', zelda: 'shield', minecraft: 'box', hunter: 'target', sheldon: 'bulb', 'modern-family': 'tv', noel: 'sapin' };
@@ -13,11 +13,12 @@ const BONUS = {
   justice: { nom: 'La justice', desc: 'En cas d’égalité au vote, elle tranche.', carte: 'Tu es la justice. En cas d’égalité au vote, montre-toi et tranche.', min: 4 }
 };
 
-let MOTS = null;
+let MOTS = null;      // mots.json, plus les paires ajoutées sur ce téléphone
+let BANQUE = [];      // les paires de mots.json seules
 let S = neuf();
 
 function neuf() {
-  return { ecran: 'accueil', mode: 'famille', tout: true, choix: [], coquin: false, n: 6, u: 1, w: 1, bonus: false, bonusOk: Object.keys(BONUS), noms: [], scores: [], manche: 0, g: null };
+  return { ecran: 'accueil', mode: 'famille', tout: true, choix: [], coquin: false, n: 6, u: 1, w: 1, bonus: false, bonusOk: Object.keys(BONUS), noms: [], scores: [], manche: 0, recents: [], g: null };
 }
 
 /* ---------- outils ---------- */
@@ -60,7 +61,11 @@ function tirerPaire() {
     vus = new Set([...vus].filter(k => !k.startsWith(theme + '|')));
     libres = parTheme[theme];
   }
+  // On évite les mots des dernières manches, sinon un groupe reviendrait deux fois de suite.
+  const recents = new Set(S.recents), frais = libres.filter(p => !p.mots.some(m => recents.has(simple(m))));
+  if (frais.length) libres = frais;
   const p = libres[hasard(libres.length)];
+  S.recents = [...S.recents, ...p.mots.map(simple)].slice(-12);
   vus.add(cle(p));
   ecrire(CLE_VUS, [...vus]);
   const [civil, undercover] = Math.random() < .5 ? p.mots : [p.mots[1], p.mots[0]];
@@ -122,6 +127,104 @@ function finir(camp, qui) {
 
 const simple = s => s.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').replace(/[^a-z0-9 ]/g, ' ').trim().replace(/^(le|la|les|l|un|une|des|du|de la)\s+/, '').split(/\s+/).map(m => m.length > 3 ? m.replace(/[sx]$/, '') : m).join('');
 
+/* ---------- mes mots ---------- */
+// Un ajout est un groupe de 2 à 6 mots proches. Le jeu tire deux mots au hasard dedans,
+// donc même celui qui l'a écrit ne peut pas deviner le mot d'en face.
+const ASSOCIES = 5;
+const cleDe = (theme, mots) => theme + '|' + mots.map(simple).sort().join('|');
+const combinaisons = mots => mots.flatMap((x, i) => mots.slice(i + 1).map(y => [x, y]));
+const mesMots = () => lire(CLE_MOTS, []);
+// En mode famille, rien de ce qui est réservé aux adultes ne doit apparaître.
+const mesMotsVisibles = () => mesMots().filter(p => S.mode === 'adulte' || p.public === 'tous').reverse();
+function rangerMesMots(liste) { ecrire(CLE_MOTS, liste); reunirMots(); }
+function reunirMots() {
+  const themes = new Set(MOTS.themes.map(t => t.id));
+  const deja = new Set(BANQUE.map(p => cleDe(p.theme, p.mots)));
+  MOTS.paires = [...BANQUE];
+  for (const m of mesMots()) if (themes.has(m.theme)) for (const mots of combinaisons(m.mots)) {
+    const k = cleDe(m.theme, mots) + (m.public === 'tous' ? '' : '|adulte');
+    if (deja.has(k) || deja.has(cleDe(m.theme, mots))) continue;
+    deja.add(k);
+    MOTS.paires.push({ mots, theme: m.theme, public: m.public });
+  }
+}
+const formNeuf = () => ({ public: S.mode === 'adulte' ? 'adulte' : 'tous', theme: S.choix.length === 1 ? S.choix[0] : S.coquin ? 'coquin' : null, a: '', b: Array(ASSOCIES).fill(''), idees: null, info: '', erreur: '' });
+const permisForm = p => S.form.public === 'adulte' || p.public === 'tous';
+
+// Quels mots vont ensemble dans une catégorie : chaque mot avec ses voisins de paire.
+function voisinage(theme) {
+  const g = new Map();
+  for (const p of MOTS.paires) if (p.theme === theme && permisForm(p)) {
+    for (const [x, y] of [p.mots, [p.mots[1], p.mots[0]]]) {
+      if (!g.has(simple(x))) g.set(simple(x), { mot: x, avec: new Set() });
+      g.get(simple(x)).avec.add(simple(y));
+    }
+  }
+  return g;
+}
+// Deux mots déjà associés dans la catégorie choisie ?
+const lies = (g, x, y) => !!g.get(simple(x))?.avec.has(simple(y));
+
+const famillesDe = theme => (MOTS.familles || []).filter(f => f.theme === theme && permisForm(f));
+
+// Idées pour aller avec un mot, jamais une association qui existe déjà : d'abord les familles de
+// mots proches, puis les voisins de ses voisins dans les paires. À défaut, des mots de la catégorie.
+function ideesPour(mot, combien, completer = true) {
+  const g = voisinage(S.form.theme), k = simple(mot), directs = g.get(k)?.avec || new Set(), vus = new Set([k, ...directs]), proches = [];
+  for (const m of melange(famillesDe(S.form.theme).filter(f => f.mots.some(x => simple(x) === k)).flatMap(f => f.mots)))
+    if (!vus.has(simple(m))) { vus.add(simple(m)); proches.push(m); }
+  let bord = [...directs];
+  while (bord.length && proches.length < combien) {
+    const suite = new Set();
+    for (const v of bord) for (const w of g.get(v).avec) if (!vus.has(w)) { vus.add(w); suite.add(w); }
+    bord = melange([...suite]);
+    proches.push(...bord.map(w => g.get(w).mot));
+  }
+  const autres = completer && proches.length < 5 ? melange([...g.keys()].filter(w => !vus.has(w))).map(w => g.get(w).mot) : [];
+  return [...proches, ...autres].slice(0, combien);
+}
+// Un groupe où aucun duo n'existe déjà.
+function groupePropose() {
+  const g = voisinage(S.form.theme);
+  let mieux = null;
+  const essai = mots => {
+    const groupe = [];
+    for (const m of mots) if (groupe.length <= ASSOCIES && !groupe.some(x => lies(g, x, m))) groupe.push(m);
+    if (groupe.length > (mieux?.length || 3)) mieux = groupe;
+    return groupe.length > 4;
+  };
+  for (const f of melange(famillesDe(S.form.theme))) for (let k = 0; k < 4; k++) if (essai(melange(f.mots))) return mieux;
+  for (const { mot } of melange([...g.values()])) if (essai([mot, ...ideesPour(mot, 14, false)])) return mieux;
+  return mieux;
+}
+// Les suggestions encore valables, compte tenu des mots déjà choisis.
+function ideesAffichees() {
+  const f = S.form, g = voisinage(f.theme), pris = f.b.filter(x => x.trim());
+  return f.idees.filter(m => pris.some(x => simple(x) === simple(m)) || !pris.some(x => lies(g, x, m))).slice(0, 9);
+}
+// Ce qui ne va pas dans les champs : associations déjà connues et mots en double.
+function verifier() {
+  const f = S.form, mots = [f.a, ...f.b], rouges = new Set(), existants = [], doubles = [];
+  const g = f.theme ? voisinage(f.theme) : new Map();
+  for (let i = 0; i < mots.length; i++) for (let j = i + 1; j < mots.length; j++) {
+    const x = mots[i].trim(), y = mots[j].trim();
+    if (!simple(x) || !simple(y)) continue;
+    if (x.toLowerCase() === y.toLowerCase()) { rouges.add(j); doubles.push(x); }
+    else if (lies(g, x, y)) { rouges.add(j); existants.push(x + ' / ' + y); }
+  }
+  const n = mots.filter(x => x.trim()).length, neufs = n * (n - 1) / 2 - existants.length;
+  let texte = '';
+  if (doubles.length) texte = `« ${doubles[0]} » est écrit deux fois.`;
+  else if (existants.length) texte = (existants.length > 1 ? 'Ces associations existent déjà : ' : 'Cette association existe déjà : ') + existants.join(', ') + '.' + (neufs ? ' Tu peux changer le mot en rouge, ou garder : seuls les nouveaux duos seront ajoutés.' : '');
+  return { rouges, texte, doubles: doubles.length, neufs };
+}
+// Mise à jour pendant la frappe, sans redessiner la page (le clavier resterait fermé).
+function signaler() {
+  const v = verifier();
+  app.querySelectorAll('[data-f]').forEach((c, i) => c.setAttribute('aria-invalid', v.rouges.has(i)));
+  document.getElementById('alerte').textContent = v.texte ? typo(v.texte) : '';
+}
+
 /* ---------- écrans ---------- */
 const ECRANS = {
   accueil() {
@@ -141,7 +244,27 @@ const ECRANS = {
 <h2>Les catégories classiques</h2>${puces('general')}
 <h2>Pour les fans</h2>${puces('fans')}
 ${ad ? `<h2>Entre adultes</h2><button class="tout coquin" data-a="coquin" aria-pressed="${S.coquin}">${ic('flame', 28)}<span><b>Coquin</b>Seulement des mots coquins</span></button>` : ''}
-<div class="bas">${cta('versJoueurs', 'Continuer', 'arrow')}</div>`;
+<div class="bas"><button class="lien ajout" data-a="versAjout">${ic('plus', 20, 3)}Ajouter mes mots</button>${cta('versJoueurs', 'Continuer', 'arrow')}</div>`;
+  },
+  ajout() {
+    const f = S.form, ad = S.mode === 'adulte', liste = mesMotsVisibles();
+    const themes = MOTS.themes.filter(t => t.groupe !== 'coquin' || f.public === 'adulte');
+    const nomTheme = id => esc(MOTS.themes.find(t => t.id === id)?.nom || id);
+    const pub = (v, i, l) => `<button class="puce" data-a="fPublic" data-v="${v}" aria-pressed="${f.public === v}">${ic(i, 18)}${l}</button>`;
+    return `<div class="haut"><button class="rond" data-a="retour" aria-label="Retour">${ic('back', 24)}</button><h1>Mes mots</h1></div>
+${ad ? `<h2>Pour qui ?</h2><div class="puces">${pub('tous', 'house', 'Famille')}${pub('adulte', 'mask', 'Adultes')}</div>` : ''}
+<h2>Dans quelle catégorie ?</h2><div class="puces">${themes.map(t => `<button class="puce" data-a="fTheme" data-v="${t.id}" aria-pressed="${f.theme === t.id}">${ic(t.id === 'coquin' ? 'flame' : THEME_ICONE[t.id] || 'star', 18)}${esc(t.nom)}</button>`).join('')}</div>
+<h2>Un mot, et ceux qui lui ressemblent</h2>
+<label class="champ solo">Ton mot<input id="motA" data-f="a" maxlength="32" autocomplete="off" enterkeyhint="next" value="${esc(f.a)}"></label>
+<fieldset class="saisie"><legend>Associe-lui 4 ou 5 mots proches</legend>${f.b.map((m, i) => `<input aria-describedby="alerte" data-f="${i}" maxlength="32" autocomplete="off" enterkeyhint="${i < ASSOCIES - 1 ? 'next' : 'done'}" aria-label="Mot associé ${i + 1}" placeholder="Mot ${i + 1}" value="${esc(m)}">`).join('')}</fieldset>
+<p class="alerte" id="alerte" role="status"></p>
+<div class="aides"><button class="puce" data-a="fIdees">${ic('bulb', 18)}M’aider à trouver</button><button class="puce" data-a="fGroupe">${ic('shuffle', 18)}Tout proposer</button></div>
+${f.idees ? `<p style="margin-bottom:8px">Pour aller avec « ${esc(f.a.trim())} » :</p><div class="puces" style="margin-top:0">${ideesAffichees().map(m => `<button class="puce" data-a="fIdee" data-v="${esc(m)}" aria-pressed="${f.b.some(x => simple(x) === simple(m))}">${esc(m)}</button>`).join('')}</div>` : ''}
+<p class="erreur" id="erreur" role="status">${f.erreur || f.info}</p>
+${cta('fAjouter', 'Ajouter ces mots', 'plus')}
+<p class="c mut" style="margin-top:12px;font-size:15px">À chaque manche, l’appli tire deux mots au hasard dans le groupe. Même toi, tu ne sauras pas quel est l’autre.</p>
+${liste.length ? `<h2 style="margin:26px 0 9px">Mes groupes (${liste.length})</h2><div class="liste">${liste.map(p => `<div class="rang"><span class="nom">${esc(p.mots.join(', '))}<small>${nomTheme(p.theme)}, ${p.public === 'tous' ? 'famille' : 'adultes'}</small></span><button class="pm" data-a="fRetirer" data-v="${esc(p.id)}" aria-label="Retirer ${esc(p.mots.join(', '))}">${ic('x', 22)}</button></div>`).join('')}</div>
+<button class="lien" data-a="fCopier" style="margin-top:8px">Copier mes mots</button>` : ''}`;
   },
   joueurs() {
     const t = S.n > 10 ? 46 : 50;
@@ -245,6 +368,7 @@ function dessine(nouveau) {
     const h = app.querySelector('h1');
     if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   }
+  if (S.ecran === 'ajout') signaler();
   ecrire(CLE, S);
 }
 function aller(e) { S.ecran = e; dessine(true); }
@@ -291,7 +415,7 @@ const enPartie = () => ['carte', 'debat', 'vote', 'vengeance', 'revele', 'devine
 const A = {
   mode(b) { if (S.mode !== b.dataset.v) { S.mode = b.dataset.v; S.tout = true; S.choix = []; S.coquin = false; dessine(); } },
   versMots() { S.g = null; aller('mots'); },
-  retour() { aller(S.ecran === 'joueurs' ? 'mots' : 'accueil'); },
+  retour() { aller(S.ecran === 'accueil' || S.ecran === 'mots' ? 'accueil' : 'mots'); },
   tout() { S.tout = true; S.choix = []; S.coquin = false; dessine(); },
   theme(b) {
     const t = b.dataset.v;
@@ -302,6 +426,55 @@ const A = {
   },
   coquin() { S.coquin = !S.coquin; S.choix = []; S.tout = !S.coquin; dessine(); },
   versJoueurs() { aller('joueurs'); },
+  versAjout() { S.form = formNeuf(); aller('ajout'); },
+  fPublic(b) { const f = S.form; f.public = b.dataset.v; if (f.theme === 'coquin' && f.public === 'tous') f.theme = null; f.idees = null; f.erreur = f.info = ''; dessine(); },
+  fTheme(b) { Object.assign(S.form, { theme: b.dataset.v, idees: null, erreur: '', info: '' }); dessine(); },
+  fDire(texte, info) { Object.assign(S.form, { erreur: info ? '' : texte, info: info ? texte : '' }); dessine(); },
+  fIdees() {
+    const f = S.form;
+    if (!f.theme) return A.fDire('Choisis d’abord une catégorie.');
+    if (!f.a.trim()) return A.fDire('Écris d’abord ton mot.');
+    f.idees = ideesPour(f.a, 30); A.fDire('');
+  },
+  fIdee(b) {
+    const f = S.form, v = b.dataset.v, i = f.b.findIndex(x => simple(x) === simple(v)), libre = f.b.findIndex(x => !x.trim());
+    if (i >= 0) f.b[i] = '';
+    else if (libre >= 0) f.b[libre] = v;
+    else return A.fDire('Les cinq places sont prises. Touche un mot choisi pour le retirer.');
+    A.fDire('');
+  },
+  fGroupe() {
+    const f = S.form;
+    if (!f.theme) return A.fDire('Choisis d’abord une catégorie.');
+    const g = groupePropose();
+    if (!g) return A.fDire('Je n’ai plus de groupe nouveau à proposer dans cette catégorie.');
+    f.a = g[0]; f.b = Array.from({ length: ASSOCIES }, (_, i) => g[i + 1] || ''); f.idees = null;
+    A.fDire('Change ce qui ne va pas, ou demande un autre groupe.', true);
+  },
+  fAjouter() {
+    const f = S.form, mots = [f.a, ...f.b].map(x => x.trim().replace(/\s+/g, ' ')).filter(Boolean);
+    if (!f.theme) return A.fDire('Choisis d’abord une catégorie.');
+    if (!f.a.trim()) return A.fDire('Il manque ton mot de départ.');
+    if (mots.length < 2) return A.fDire('Associe au moins un autre mot. L’idéal, c’est 4 ou 5.');
+    const v = verifier();
+    if (v.doubles || !v.neufs) { A.fDire(''); document.getElementById('alerte').scrollIntoView({ block: 'center' }); return; }
+    const id = Date.now().toString(36) + hasard(1e6).toString(36);
+    rangerMesMots([...mesMots(), { id, mots, theme: f.theme, public: f.theme === 'coquin' ? 'adulte' : f.public }]);
+    if (!mesMots().some(p => p.id === id)) return A.fDire('Le téléphone refuse d’enregistrer. Vérifie que tu n’es pas en navigation privée.');
+    f.a = ''; f.b = Array(ASSOCIES).fill(''); f.idees = null;
+    A.fDire(mots.length < 4 ? 'Ajouté ! Avec 4 ou 5 mots associés, ce serait plus dur à deviner.' : `C’est ajouté : ${mots.length} mots, ${v.neufs} nouveaux duos !`, true);
+  },
+  fRetirer(b) {
+    const p = mesMots().find(x => x.id === b.dataset.v);
+    if (p) demander('Retirer ce groupe ?', esc(p.mots.join(', ')), 'Retirer', () => { rangerMesMots(mesMots().filter(x => x.id !== p.id)); A.fDire(''); });
+  },
+  async fCopier() {
+    const nomT = id => MOTS.themes.find(t => t.id === id)?.nom || id;
+    const texte = mesMotsVisibles().map(p => `${nomT(p.theme)} (${p.public === 'tous' ? 'famille' : 'adultes'}) : ${p.mots.join(', ')}`).join('\n');
+    try { await navigator.clipboard.writeText(texte); A.fDire('Copié ! Tu peux coller la liste où tu veux.', true); }
+    catch { A.fDire('La copie n’a pas marché sur ce téléphone.'); }
+    document.getElementById('erreur')?.scrollIntoView({ block: 'center' });
+  },
   nb(b) {
     const n = S.n + +b.dataset.d;
     if (n < MIN || n > MAX) return;
@@ -367,9 +540,16 @@ const A = {
 function oublierJoueurs() { S.noms = []; S.scores = []; S.manche = 0; }
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b); });
-app.addEventListener('input', e => { if (e.target.id === 'prenom') { S.g.brouillon = e.target.value; ecrire(CLE, S); } });
+app.addEventListener('input', e => {
+  if (e.target.dataset.f) { const c = e.target.dataset.f; if (c === 'a') S.form.a = e.target.value; else S.form.b[c] = e.target.value; signaler(); return; }
+  if (e.target.id === 'prenom') { S.g.brouillon = e.target.value; ecrire(CLE, S); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'prenom') { e.preventDefault(); A.valideNom(); }
+  if (e.key === 'Enter' && e.target.dataset?.f) {
+    e.preventDefault();
+    const champs = [...app.querySelectorAll('[data-f]')], apres = champs[champs.indexOf(e.target) + 1];
+    if (apres) apres.focus(); else { e.target.blur(); A.fAjouter(); }
+  }
   if (e.key === 'Enter' && e.target.id === 'reponse') { e.preventDefault(); A.repond(); }
   if (e.key === 'Escape' && dlg.innerHTML) fermer();
 });
@@ -384,7 +564,7 @@ addEventListener('popstate', () => {
   if (S.ecran === 'accueil' && !dlg.innerHTML) return history.back();
   history.pushState({ jeu: 1 }, '');
   if (dlg.innerHTML) fermer();
-  else if (S.ecran === 'mots' || S.ecran === 'joueurs') A.retour();
+  else if (['mots', 'joueurs', 'ajout'].includes(S.ecran)) A.retour();
   else if (['carte', 'debat', 'vote'].includes(S.ecran)) A.quitter();
 });
 
@@ -392,6 +572,8 @@ addEventListener('popstate', () => {
 (async () => {
   try { MOTS = await (await fetch('mots.json')).json(); }
   catch { app.innerHTML = '<div class="pousse"><h1>Oups</h1><p>Les mots ne se chargent pas. Vérifie la connexion, puis rouvre l’appli.</p></div>'; return; }
+  BANQUE = MOTS.paires;
+  reunirMots();
   const avant = lire(CLE, null);
   if (avant && ECRANS[avant.ecran] && (avant.g || avant.ecran === 'scores')) {
     S = { ...neuf(), ...avant };

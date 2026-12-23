@@ -18,7 +18,11 @@ Ouvre l'adresse une première fois avec internet.
 
 Après ça, elle marche hors ligne.
 
-## Ajouter des mots
+## Ajouter des mots depuis l'appli
+
+Sur l'écran « Quels mots ? », touche « Ajouter mes mots ». Écris un mot, puis 4 ou 5 mots proches : à chaque manche, le jeu tire deux mots au hasard dans ce groupe. Ces mots restent sur le téléphone : si tu effaces les données du navigateur ou changes de téléphone, ils disparaissent. « Copier mes mots » permet d'en garder une copie.
+
+## Ajouter des mots pour de bon
 
 Les mots sont dans `public/mots.json`. Chaque ligne est une paire :
 

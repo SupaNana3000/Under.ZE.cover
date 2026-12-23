@@ -1,0 +1,185 @@
+# Familles de mots proches, pour les suggestions de l'écran « Mes mots »
+## animaux tous
+Chat,Tigre,Lion,Panthère,Guépard,Léopard,Puma,Lynx,Jaguar
+Chien,Loup,Renard,Coyote,Chacal,Hyène,Dingo,Fennec
+Souris,Rat,Hamster,Cochon d’Inde,Écureuil,Gerbille,Chinchilla,Mulot
+Cheval,Âne,Poney,Zèbre,Licorne,Mule,Poulain
+Vache,Taureau,Bison,Buffle,Yack,Veau,Zébu
+Mouton,Chèvre,Agneau,Bouc,Lama,Chamois,Bouquetin
+Poule,Dinde,Canard,Oie,Pintade,Caille,Coq,Paon
+Pigeon,Mouette,Corbeau,Pie,Moineau,Merle,Mésange,Hirondelle
+Aigle,Faucon,Vautour,Hibou,Chouette,Buse,Condor
+Perroquet,Toucan,Colibri,Flamant rose,Paon,Cacatoès,Perruche
+Grenouille,Lézard,Salamandre,Triton,Caméléon,Iguane,Gecko
+Serpent,Cobra,Vipère,Python,Boa,Anaconda,Couleuvre
+Dauphin,Requin,Baleine,Orque,Cachalot,Narval,Marsouin
+Crabe,Homard,Crevette,Langouste,Écrevisse,Araignée de mer,Bernard-l’ermite
+Ours,Panda,Koala,Grizzly,Ours polaire,Panda roux,Raton laveur
+Singe,Gorille,Chimpanzé,Orang-outan,Ouistiti,Babouin,Lémurien
+Éléphant,Rhinocéros,Hippopotame,Girafe,Mammouth,Buffle
+Cerf,Renne,Élan,Chevreuil,Gazelle,Antilope,Daim
+Abeille,Guêpe,Mouche,Moustique,Frelon,Bourdon,Papillon,Libellule
+Fourmi,Araignée,Scarabée,Coccinelle,Scorpion,Mille-pattes,Cafard
+Phoque,Otarie,Morse,Loutre,Castor,Pingouin,Ragondin
+Saumon,Truite,Thon,Sardine,Carpe,Brochet,Cabillaud
+## nourriture tous
+Pomme,Poire,Pêche,Abricot,Prune,Nectarine,Coing
+Orange,Mandarine,Citron,Pamplemousse,Clémentine,Citron vert,Kumquat
+Fraise,Framboise,Mûre,Myrtille,Cerise,Groseille,Cassis
+Ananas,Mangue,Kiwi,Papaye,Fruit de la passion,Noix de coco,Litchi
+Tomate,Poivron,Concombre,Courgette,Aubergine,Potiron
+Carotte,Radis,Navet,Betterave,Panais,Céleri
+Brocoli,Chou-fleur,Épinards,Salade,Chou de Bruxelles,Artichaut
+Spaghettis,Tagliatelles,Macaronis,Raviolis,Coquillettes,Nouilles,Gnocchis
+Pizza,Quiche,Tarte flambée,Croque-monsieur,Calzone,Pissaladière
+Hamburger,Hot-dog,Kebab,Tacos,Panini,Wrap,Bagel
+Croissant,Brioche,Pain au chocolat,Chausson aux pommes,Pain aux raisins,Chouquette
+Crêpe,Gaufre,Beignet,Donut,Churros,Pancake,Pain perdu
+Brownie,Cookie,Muffin,Madeleine,Financier,Cupcake,Fondant au chocolat
+Éclair,Mille-feuille,Paris-Brest,Religieuse,Tarte au citron,Chou à la crème,Profiterole
+Camembert,Brie,Gruyère,Chèvre,Roquefort,Mozzarella,Reblochon
+Bonbon,Sucette,Caramel,Réglisse,Guimauve,Dragée,Nougat
+Jus d’orange,Limonade,Sirop,Smoothie,Thé glacé,Citronnade,Milkshake
+Jambon,Saucisson,Bacon,Merguez,Chorizo,Saucisse,Pâté
+Noix,Noisette,Amande,Pistache,Cacahuète,Noix de cajou,Châtaigne
+Glace,Sorbet,Yaourt glacé,Granité,Esquimau,Chantilly
+Ketchup,Mayonnaise,Moutarde,Sauce barbecue,Pesto,Sauce tomate
+## maison tous
+Lit,Canapé,Fauteuil,Hamac,Matelas,Banquette,Pouf
+Chaise,Tabouret,Banc,Fauteuil,Rocking-chair,Chaise longue
+Armoire,Commode,Placard,Buffet,Étagère,Coffre,Dressing
+Lampe,Bougie,Lustre,Lampe de poche,Lampadaire,Veilleuse,Guirlande lumineuse
+Coussin,Couette,Couverture,Plaid,Oreiller,Drap,Traversin
+Baignoire,Douche,Lavabo,Bidet,Jacuzzi,Évier
+Savon,Shampooing,Dentifrice,Gel douche,Crème hydratante,Bain moussant
+Assiette,Verre,Bol,Saladier,Tasse,Ramequin,Plat
+Fourchette,Cuillère,Couteau,Baguettes,Louche,Fouet,Spatule
+Poêle,Casserole,Marmite,Wok,Plat à gratin,Cocotte
+Four,Micro-ondes,Grille-pain,Friteuse,Plaque de cuisson,Barbecue
+Aspirateur,Balai,Serpillière,Plumeau,Pelle à poussière,Balayette
+Escalier,Échelle,Escabeau,Rampe,Ascenseur,Tabouret
+Grenier,Cave,Garage,Buanderie,Débarras,Véranda
+Télévision,Ordinateur,Tablette,Téléphone,Console,Vidéoprojecteur
+Stylo,Crayon,Feutre,Craie,Pinceau,Surligneur
+Manteau,Pull,Veste,Gilet,Doudoune,Sweat
+Baskets,Bottes,Sandales,Chaussons,Tongs,Claquettes
+Bonnet,Casquette,Chapeau,Béret,Capuche,Bandeau
+Marteau,Tournevis,Pince,Scie,Perceuse,Clé à molette
+Pelle,Râteau,Bêche,Arrosoir,Brouette,Sécateur
+Trottinette,Vélo,Skateboard,Rollers,Draisienne,Tricycle
+Peluche,Poupée,Figurine,Doudou,Marionnette,Playmobil
+## metiers tous
+Médecin,Infirmier,Chirurgien,Dentiste,Pharmacien,Kiné
+Boulanger,Boucher,Fromager,Traiteur,Épicier,Pâtissier
+Cuisinier,Serveur,Pizzaiolo,Barman,Plongeur,Commis
+Policier,Militaire,Douanier,Vigile,Gardien de prison,Pompier
+Plombier,Maçon,Menuisier,Carreleur,Couvreur,Électricien
+Acteur,Chanteur,Danseur,Humoriste,Magicien,Mannequin
+Professeur,Surveillant,Directeur,Animateur,Éducateur,Bibliothécaire
+Chauffeur de bus,Pilote,Conducteur de train,Livreur,Ambulancier,Taxi
+Fermier,Berger,Vigneron,Pêcheur,Jardinier,Bûcheron
+Avocat,Juge,Notaire,Maire,Ministre,Huissier
+Journaliste,Photographe,Écrivain,Traducteur,Présentateur télé,Dessinateur
+Astronaute,Astronome,Physicien,Chimiste,Biologiste,Archéologue
+Pirate,Viking,Chevalier,Samouraï,Gladiateur,Mousquetaire
+## sports tous
+Football,Rugby,Handball,Basket,Volley,Hockey
+Tennis,Badminton,Squash,Padel,Ping-pong,Pelote basque
+Judo,Boxe,Lutte,Taekwondo,Escrime,Aïkido
+Ski,Luge,Snowboard,Patinage,Raquettes,Bobsleigh
+Natation,Plongée,Aquagym,Water-polo,Apnée,Natation synchronisée
+Surf,Voile,Kayak,Paddle,Planche à voile,Ski nautique
+Sprint,Marathon,Relais,Course de haies,Marche,Trail
+Escalade,Randonnée,Spéléologie,Alpinisme,Via ferrata,Accrobranche
+Vélo,BMX,Moto,VTT,Trial,Quad
+Pétanque,Bowling,Golf,Billard,Fléchettes,Croquet
+Danse,Gymnastique,Cirque,Trampoline,Patinage artistique,Yoga
+Parachute,Parapente,Saut à l’élastique,Montgolfière,Deltaplane,Planeur
+Ballon,Raquette,Filet,But,Sifflet,Maillot
+Formule 1,Rallye,Karting,Moto GP,24 Heures du Mans,Motocross
+## jeux-video tous
+Mario,Link,Sonic,Kirby,Donkey Kong,Pikachu
+Luigi,Toad,Yoshi,Wario,Peach,Rosalina
+Bowser,Ganondorf,Wario,Robotnik,Roi Dadidou,King Boo
+Minecraft,Fortnite,Terraria,Lego Worlds,Dragon Quest Builders,Palworld
+Animal Crossing,Stardew Valley,Harvest Moon,Farming Simulator,Hay Day,Disney Dreamlight Valley
+Mario Kart,Crash Team Racing,Trackmania,Gran Turismo,F-Zero,Rocket League
+Super Smash Bros,Street Fighter,Tekken,Splatoon,Mortal Kombat,Dragon Ball FighterZ
+Tetris,Pac-Man,Pong,Space Invaders,Snake,Casse-briques
+Just Dance,Guitar Hero,Rock Band,Wii Sports,SingStar,Ring Fit
+Nintendo Switch,PlayStation,Xbox,Game Boy,Nintendo DS,PC,Mega Drive
+Épée,Arc,Lance,Hache,Bouclier,Bâton magique
+Pièce,Étoile,Gemme,Clé,Cœur,Champignon
+Creeper,Zombie,Fantôme,Slime,Squelette,Dragon
+Clash Royale,Candy Crush,Subway Surfers,Angry Birds,Fruit Ninja,Flappy Bird
+Rayman,Crash Bandicoot,Spyro,Ratchet,Pac-Man,Astro Bot
+## films tous
+Simba,Nemo,Bambi,Dumbo,Baloo,Rox
+Cendrillon,Raiponce,Mulan,Ariel,Jasmine,Tiana,Mérida
+Elsa,Vaiana,Raiponce,Mirabel,Mérida,Raya
+Maléfique,Ursula,Cruella,Jafar,Scar,Capitaine Crochet
+Batman,Iron Man,Thor,Flash,Aquaman,Black Panther
+Harry,Hermione,Hagrid,Dumbledore,Rogue,Drago
+Toy Story,Cars,Coco,Soul,Rebelle,Élémentaire
+Shrek,Kung Fu Panda,Dragons,Le Chat Potté,Madagascar,Megamind
+Astérix,Tintin,Gaston Lagaffe,Lucky Luke,Titeuf,Boule et Bill
+Naruto,Luffy,Sangoku,Conan,Saitama,Gon
+Yoda,Dark Vador,Chewbacca,Leia,R2-D2,Obi-Wan
+Totoro,Chihiro,Ponyo,Kiki,Princesse Mononoké,Le Château ambulant
+Bob l’éponge,Les Simpson,Scooby-Doo,Les Razmoket,Tom et Jerry,Les Pierrafeu
+Dora,Peppa Pig,Pat’Patrouille,Trotro,Bluey,Petit Ours brun
+Jurassic Park,Godzilla,Les Dents de la mer,Jumanji,Indiana Jones,L’Âge de glace
+Woody,Olaf,Pinocchio,Wall-E,Baymax,Buzz l’Éclair
+## lieux tous
+Plage,Lac,Piscine,Port,Falaise,Dune
+Montagne,Volcan,Glacier,Canyon,Falaise,Vallée
+Forêt,Désert,Savane,Marais,Banquise,Prairie
+Gare,Métro,Port,Arrêt de bus,Péage,Aéroport
+École,Bibliothèque,Université,Crèche,Centre de loisirs,Conservatoire
+Hôpital,Dentiste,Maternité,Clinique,Vétérinaire,Pharmacie
+Cinéma,Musée,Opéra,Cirque,Salle de concert,Planétarium
+Zoo,Parc d’attractions,Aquarium,Ferme pédagogique,Parc aquatique,Fête foraine
+Supermarché,Boulangerie,Pharmacie,Centre commercial,Épicerie,Librairie
+Hôtel,Camping,Gîte,Refuge,Auberge,Chalet
+Château,Manoir,Forteresse,Abbaye,Donjon,Palais
+Église,Mosquée,Synagogue,Temple,Chapelle,Monastère
+France,Italie,Suisse,Espagne,Allemagne,Luxembourg
+Norvège,Islande,Finlande,Danemark,Suède,Écosse
+Japon,Vietnam,Indonésie,Chine,Philippines,Népal
+Mexique,Argentine,Pérou,Cuba,Colombie,Chili
+Maroc,Sénégal,Madagascar,Kenya,Algérie,Égypte
+Paris,Marseille,Bordeaux,Strasbourg,Lille,Nantes
+Rome,Londres,Berlin,Amsterdam,Lisbonne,Prague
+Tour Eiffel,Mont-Saint-Michel,Notre-Dame,Versailles,Pont du Gard,Sacré-Cœur
+Statue de la Liberté,Colisée,Taj Mahal,Machu Picchu,Grande Muraille,Sphinx
+Lune,Mars,Jupiter,Saturne,Vénus,Pluton
+## musique tous
+Guitare,Banjo,Harpe,Violon,Mandoline,Contrebasse
+Violon,Alto,Contrebasse,Harpe,Viole,Lyre
+Trompette,Tuba,Clairon,Cor,Cornet,Trombone
+Flûte,Saxophone,Hautbois,Flûte de Pan,Basson,Harmonica
+Batterie,Djembé,Cymbales,Bongos,Caisse claire,Cajón
+Piano,Accordéon,Clavecin,Mélodica,Synthétiseur,Orgue de Barbarie
+Rock,Rap,Reggae,Funk,Disco,Soul
+Valse,Salsa,Rock’n’roll,Tango,Flamenco,Samba
+Stromae,Soprano,Orelsan,Slimane,Vianney,Vitaa
+Taylor Swift,Beyoncé,Lady Gaga,Dua Lipa,Adele,Billie Eilish
+Michael Jackson,Elvis Presley,Prince,Stevie Wonder,Freddie Mercury,Ray Charles
+Mozart,Chopin,Vivaldi,Debussy,Tchaïkovski,Ravel
+Frère Jacques,Une souris verte,Pirouette cacahuète,Au clair de la lune,Il était un petit navire,Ainsi font font font
+## coquin adulte
+Levrette,Cuillère,Amazone,Lotus,Brouette,Soixante-neuf
+Fellation,Masturbation,Sodomie,Soixante-neuf,Pénétration,Préliminaires
+Vibromasseur,Plug anal,Cockring,Œuf vibrant,Poupée gonflable,Boules de geisha
+Menottes,Cravache,Laisse,Bâillon,Martinet,Corde
+String,Porte-jarretelles,Nuisette,Corset,Body en dentelle,Tanga
+Strip-tease,Massage,Bain à deux,Jeu de rôle,Strip-poker,Dirty talk
+Fesses,Clitoris,Pénis,Lèvres,Nuque,Téton
+Voiture,Douche,Ascenseur,Plage,Cuisine,Bureau
+Plan cul,Amant,Trio,Coup d’un soir,Aventure d’un soir,Relation libre
+Sexto,Film porno,OnlyFans,Nude,Cam,Téléphone rose
+Orgasme,Érection,Excitation,Fantasme,Désir,Libido
+Suçon,Fessée,Caresse,Griffure,Baiser,Coup de langue
+Infirmière sexy,Policier sexy,Pompier sexy,Soubrette,Secrétaire sexy,Médecin sexy
+Lubrifiant,Préservatif,Huile de massage,Bougie de massage,Chantilly,Glaçon
+Club libertin,Sex-shop,Love hotel,Sauna libertin,Plage nudiste,Cabaret
